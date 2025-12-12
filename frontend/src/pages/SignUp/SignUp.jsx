@@ -4,7 +4,7 @@ import useAuth from "../../hooks/useAuth";
 import { toast } from "react-hot-toast";
 import { TbFidgetSpinner } from "react-icons/tb";
 import { useForm } from "react-hook-form";
-import { imageUpload } from "../../utils";
+import { imageUpload, saveOrUpdataUser } from "../../utils";
 
 const SignUp = () => {
   const { createUser, updateUserProfile, signInWithGoogle, loading } =
@@ -35,6 +35,8 @@ const SignUp = () => {
       
       //2. User Registration
       const result = await createUser(email, password);
+
+      await saveOrUpdataUser({name,email,image:imageURL})
 
       //3. Save username & profile photo
       await updateUserProfile(
@@ -81,7 +83,13 @@ const SignUp = () => {
   const handleGoogleSignIn = async () => {
     try {
       //User Registration using google
-      await signInWithGoogle();
+      const {user}= await signInWithGoogle();
+
+      await saveOrUpdataUser({
+        name: user?.displayName,
+        email: user?.email,
+        image: user?.photoURL,
+      })
 
       navigate(from, { replace: true });
       toast.success("Signup Successful");
